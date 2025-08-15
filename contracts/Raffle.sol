@@ -56,13 +56,6 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
   event RequestedRaffleWinner(uint256 indexed requestId);
   event WinnerPicked(address indexed winner);
 
-  event RequestedRaffleWinner1(string indexed requestId);
-  event RequestedRaffleWinner2(string indexed requestId);
-  event RequestedRaffleWinner3(string indexed requestId);
-  event RequestedRaffleWinner4(string indexed requestId);
-  event RequestedRaffleWinner5(string indexed requestId);
-  event RequestedRaffleWinner6(string indexed requestId);
-
   /* Functions */
 
   /**
@@ -150,19 +143,16 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
   }
 
   function performUpkeep(bytes calldata /* performData */) external override {
-    emit RequestedRaffleWinner1("calling perform");
     (bool upkeepNeeded, ) = checkUpkeep("");
     if (!upkeepNeeded) {
-      emit RequestedRaffleWinner2("Reverting due to not needing upkeep");
       revert Raffle__UpkeepNotNeeded(
         address(this).balance,
         s_players.length,
         uint256(s_raffleState)
       );
     }
-    emit RequestedRaffleWinner3("upkeep is needed");
+
     s_raffleState = RaffleState.CALCULATING;
-    emit RequestedRaffleWinner4("change state to calculating");
     VRFV2PlusClient.RandomWordsRequest memory request = VRFV2PlusClient
       .RandomWordsRequest({
         keyHash: i_gasLane,
@@ -174,9 +164,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
           VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
         )
       });
-    emit RequestedRaffleWinner5("created request");
     uint256 requestId = i_vrfCoordinator.requestRandomWords(request);
-
     emit RequestedRaffleWinner(requestId);
   }
 
@@ -192,10 +180,8 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     s_lastTimestamp = block.timestamp;
     (bool success, ) = recentWinner.call{value: address(this).balance}("");
     if (!success) {
-      console.log("we failed");
       revert Raffle_TransferFailed();
     }
-    console.log("WE have emitted? the method");
     emit WinnerPicked(recentWinner);
   }
 
